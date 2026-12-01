@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Estudiantes{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Estudiantes</h1><p class="suave">Usuarios que pueden solicitar préstamos.</p></div>
+  <a class="btn btn-primario" href="{% url 'estudiante_nuevo' %}">+ Nuevo estudiante</a>
+</div>
+<form method="get" class="filtros tarjeta">
+  <input class="control control-matricula" type="search" name="matricula" value="{{ matricula }}" placeholder="Matrícula exacta" aria-label="Buscar por matrícula" autofocus>
+  <input class="control" type="search" name="q" value="{{ q }}" placeholder="o buscar por nombre o carrera">
+  <button class="btn btn-primario" type="submit">Buscar</button>
+  {% if matricula or q %}<a class="btn btn-claro" href="{% url 'estudiante_lista' %}">Limpiar</a>{% endif %}
+</form>
+<section class="tarjeta">
+  {% if pagina %}
+  <table class="tabla">
+    <thead><tr><th>Matrícula</th><th>Nombre</th><th>Carrera</th><th>Préstamos abiertos</th><th></th></tr></thead>
+    <tbody>
+    {% for e in pagina %}
+    <tr>
+      <td>{{ e.matricula }}</td><td><a href="{% url 'estudiante_detalle' e.pk %}"><strong>{{ e.nombre }}</strong></a></td><td>{{ e.carrera }}</td>
+      <td>{{ e.abiertos }}</td>
+      <td class="acciones">
+        <a class="btn btn-sm btn-claro" href="{% url 'estudiante_detalle' e.pk %}">Ver ficha</a>
+        <a class="btn btn-sm btn-claro" href="{% url 'estudiante_editar' e.pk %}">Editar</a>
+        <a class="btn btn-sm btn-peligro-claro" href="{% url 'estudiante_eliminar' e.pk %}">Eliminar</a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "_paginacion.html" %}
+  {% else %}<p class="vacio">No hay estudiantes registrados.</p>{% endif %}
+</section>
+{% endblock %}

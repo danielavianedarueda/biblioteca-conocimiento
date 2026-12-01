@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso del personal{% endblock %}
+{% block contenido %}
+<div class="tarjeta login">
+  <h1>Acceso del personal</h1>
+  <p class="suave">Inicia sesión para registrar préstamos y devoluciones.</p>
+  {% if form.errors %}<div class="alerta alerta-error">Usuario o contraseña incorrectos.</div>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="campo"><label for="id_username">Usuario</label><input class="control" type="text" name="username" id="id_username" autofocus required></div>
+    <div class="campo"><label for="id_password">Contraseña</label><input class="control" type="password" name="password" id="id_password" required></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primario" type="submit">Entrar</button>
+  </form>
+</div>
+{% endblock %}

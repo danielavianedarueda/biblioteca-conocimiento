@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio · Biblioteca Conocimiento{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Panel de la biblioteca</h1><p class="suave">Resumen del estado actual de préstamos y existencias.</p></div>
+  <a class="btn btn-primario" href="{% url 'prestamo_nuevo' %}">+ Registrar préstamo</a>
+</div>
+
+<section class="indicadores">
+  <div class="indicador"><span class="numero">{{ total_titulos }}</span><span>Títulos en catálogo</span></div>
+  <div class="indicador"><span class="numero">{{ ejemplares_disponibles }}</span><span>Ejemplares disponibles</span></div>
+  <div class="indicador"><span class="numero">{{ activos }}</span><span>Préstamos activos</span></div>
+  <div class="indicador {% if vencidos %}alerta-ind{% endif %}"><span class="numero">{{ vencidos }}</span><span>Préstamos vencidos</span></div>
+  <div class="indicador {% if por_vencer %}aviso-ind{% endif %}"><span class="numero">{{ por_vencer }}</span><span>Por vencer (≤ {{ dias_aviso }} días)</span></div>
+  <div class="indicador"><span class="numero">{{ total_estudiantes }}</span><span>Estudiantes registrados</span></div>
+</section>
+
+<div class="dos-col">
+  <section class="tarjeta">
+    <div class="tarjeta-cab"><h2>Préstamos vencidos</h2><a href="{% url 'prestamo_lista' %}?estado=VENCIDO">Ver todos</a></div>
+    {% if lista_vencidos %}
+    <table class="tabla">
+      <thead><tr><th>Libro</th><th>Estudiante</th><th>Límite</th><th></th></tr></thead>
+      <tbody>
+      {% for p in lista_vencidos %}
+      <tr>
+        <td>{{ p.libro.titulo }}</td><td>{{ p.estudiante.nombre }}</td>
+        <td>{{ p.fecha_limite|date:"d/m/Y" }} <span class="badge badge-danger">{{ p.dias_retraso }} d</span></td>
+        <td><a class="btn btn-sm btn-primario" href="{% url 'prestamo_devolver' p.pk %}?next=/">Devolver</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vacio">No hay préstamos vencidos.</p>{% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <div class="tarjeta-cab"><h2>Por vencer (próximos {{ dias_aviso }} días)</h2><a href="{% url 'prestamo_lista' %}?estado=POR_VENCER">Ver todos</a></div>
+    {% if lista_por_vencer %}
+    <table class="tabla">
+      <thead><tr><th>Libro</th><th>Estudiante</th><th>Límite</th><th></th></tr></thead>
+      <tbody>
+      {% for p in lista_por_vencer %}
+      <tr>
+        <td>{{ p.libro.titulo }}</td><td>{{ p.estudiante.nombre }}</td>
+        <td>{{ p.fecha_limite|date:"d/m/Y" }} <span class="badge badge-warn">{{ p.aviso }}</span></td>
+        <td><a class="btn btn-sm btn-primario" href="{% url 'prestamo_devolver' p.pk %}?next=/">Devolver</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vacio">No hay préstamos por vencer.</p>{% endif %}
+  </section>
+</div>
+
+<div class="dos-col">
+  <section class="tarjeta">
+    <div class="tarjeta-cab"><h2>Libros más prestados</h2><a href="{% url 'libro_lista' %}">Catálogo</a></div>
+    {% if mas_prestados %}
+    <table class="tabla">
+      <thead><tr><th>Título</th><th>Préstamos</th><th>Disp.</th></tr></thead>
+      <tbody>
+      {% for l in mas_prestados %}
+      <tr><td>{{ l.titulo }}</td><td>{{ l.n }}</td><td>{{ l.ejemplares_disponibles }}/{{ l.ejemplares_totales }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vacio">Aún no hay préstamos registrados.</p>{% endif %}
+  </section>
+  <section class="tarjeta">
+    <div class="tarjeta-cab"><h2>Devueltos en mal estado</h2><a href="{% url 'prestamo_lista' %}?estado=MAL_ESTADO">Ver todos</a></div>
+    {% if mal_estado %}
+    <table class="tabla">
+      <thead><tr><th>Libro</th><th>Estudiante</th><th>Observación</th></tr></thead>
+      <tbody>
+      {% for p in mal_estado %}
+      <tr><td>{{ p.libro.titulo }}</td><td>{{ p.estudiante.nombre }}</td><td>{{ p.observaciones_devolucion }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vacio">Ninguna devolución en mal estado.</p>{% endif %}
+  </section>
+</div>
+
+<section class="tarjeta">
+  <div class="tarjeta-cab"><h2>Movimientos recientes</h2><a href="{% url 'prestamo_lista' %}">Ver historial</a></div>
+  {% if recientes %}
+  <table class="tabla">
+    <thead><tr><th>Libro</th><th>Estudiante</th><th>Préstamo</th><th>Límite</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for p in recientes %}
+    <tr>
+      <td>{{ p.libro.titulo }}</td><td>{{ p.estudiante.nombre }}</td>
+      <td>{{ p.fecha_prestamo|date:"d/m/Y" }}</td><td>{{ p.fecha_limite|date:"d/m/Y" }}</td>
+      <td><span class="badge badge-{{ p.clase_estado }}">{{ p.etiqueta_estado }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="vacio">Sin movimientos todavía.</p>{% endif %}
+</section>
+{% endblock %}

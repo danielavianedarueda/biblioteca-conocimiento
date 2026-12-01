@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar devolución{% endblock %}
+{% block contenido %}
+<div class="tarjeta formulario">
+  <h1>Registrar devolución</h1>
+  <div class="resumen-prestamo">
+    <div><span class="suave">Libro</span><strong>{{ prestamo.libro.titulo }}</strong></div>
+    <div><span class="suave">Estudiante</span><strong>{{ prestamo.estudiante.nombre }}</strong> · {{ prestamo.estudiante.matricula }}</div>
+    <div><span class="suave">Fecha límite</span>{{ prestamo.fecha_limite|date:"d/m/Y" }}{% if prestamo.aviso %} <span class="badge badge-{% if prestamo.esta_vencido %}danger{% else %}warn{% endif %}">{{ prestamo.aviso }}</span>{% endif %}</div>
+  </div>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% if form.non_field_errors %}<div class="alerta alerta-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+    <div class="campo">
+      <label>{{ form.estado_devolucion.label }}</label>
+      <div class="opciones-estado">
+        {% for radio in form.estado_devolucion %}
+        <label class="opcion-estado opcion-{% if radio.data.value == 'MALO' %}malo{% else %}bueno{% endif %}" for="{{ radio.id_for_label }}">
+          {{ radio.tag }}
+          <span>{% if radio.data.value == 'MALO' %}&#10060;{% else %}&#9989;{% endif %} {{ radio.choice_label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% for e in form.estado_devolucion.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="campo">
+      <label for="{{ form.observaciones.id_for_label }}">{{ form.observaciones.label }}</label>
+      {{ form.observaciones }}
+      {% for e in form.observaciones.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="acciones">
+      <button class="btn btn-primario" type="submit">Confirmar devolución</button>
+      <a class="btn btn-claro" href="{% url 'prestamo_lista' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

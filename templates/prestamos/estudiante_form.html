@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="tarjeta formulario">
+  <h1>{{ titulo }}</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alerta alerta-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for campo in form %}
+    <div class="campo">
+      <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {{ campo }}
+      {% for e in campo.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="acciones">
+      <button class="btn btn-primario" type="submit">Guardar</button>
+      <a class="btn btn-claro" href="{% url 'estudiante_lista' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

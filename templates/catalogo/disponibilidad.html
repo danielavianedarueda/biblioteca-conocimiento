@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Disponibilidad de libros{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Disponibilidad de libros</h1><p class="suave">Consulta cuántos ejemplares hay disponibles antes de venir a pedir un préstamo.</p></div>
+</div>
+<form method="get" class="filtros tarjeta">
+  <input class="control" type="search" name="q" value="{{ q }}" placeholder="Buscar por título, autor o ISBN">
+  <label class="check"><input type="checkbox" name="solo" value="1" {% if solo %}checked{% endif %}> Solo disponibles</label>
+  <button class="btn btn-primario" type="submit">Buscar</button>
+</form>
+<section class="tarjeta">
+  {% if pagina %}
+  <table class="tabla">
+    <thead><tr><th>Título</th><th>Autor</th><th>ISBN</th><th>Disponibilidad</th></tr></thead>
+    <tbody>
+    {% for l in pagina %}
+    <tr>
+      <td><strong>{{ l.titulo }}</strong></td><td>{{ l.autor }}</td><td>{{ l.isbn }}</td>
+      <td>{% if l.disponible %}<span class="badge badge-ok">{{ l.ejemplares_disponibles }} de {{ l.ejemplares_totales }} disponibles</span>
+          {% else %}<span class="badge badge-danger">Sin ejemplares</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "_paginacion.html" %}
+  {% else %}<p class="vacio">No se encontraron libros con esa búsqueda.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Préstamos{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Préstamos y devoluciones</h1><p class="suave">Historial completo, vencimientos y estado en que se recibió cada libro.</p></div>
+  <a class="btn btn-primario" href="{% url 'prestamo_nuevo' %}">+ Registrar préstamo</a>
+</div>
+<form method="get" class="filtros tarjeta">
+  <input class="control" type="search" name="q" value="{{ q }}" placeholder="Buscar por matrícula, estudiante o libro">
+  <select class="control" name="estado">
+    <option value="">Todos los estados</option>
+    {% for valor, nombre in estados %}<option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-primario" type="submit">Filtrar</button>
+</form>
+<section class="tarjeta">
+  {% if pagina %}
+  <table class="tabla">
+    <thead><tr><th>Libro</th><th>Estudiante</th><th>Préstamo</th><th>Límite</th><th>Devolución</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for p in pagina %}
+    <tr class="{% if p.esta_vencido %}fila-vencida{% elif p.por_vencer %}fila-aviso{% endif %}">
+      <td><strong>{{ p.libro.titulo }}</strong></td>
+      <td><a href="{% url 'estudiante_detalle' p.estudiante.pk %}">{{ p.estudiante.nombre }}</a><br><span class="suave">{{ p.estudiante.matricula }}</span></td>
+      <td>{{ p.fecha_prestamo|date:"d/m/Y" }}</td>
+      <td>{{ p.fecha_limite|date:"d/m/Y" }}{% if p.aviso %}<br><span class="texto-aviso">{{ p.aviso }}</span>{% endif %}</td>
+      <td>{{ p.fecha_devolucion|date:"d/m/Y"|default:"—" }}
+        {% if p.estado_devolucion %}<br><span class="badge badge-{% if p.devuelto_en_mal_estado %}danger{% else %}ok{% endif %}">{{ p.get_estado_devolucion_display }}</span>{% endif %}
+        {% if p.observaciones_devolucion %}<br><span class="suave">{{ p.observaciones_devolucion }}</span>{% endif %}</td>
+      <td><span class="badge badge-{{ p.clase_estado }}">{{ p.etiqueta_estado }}</span>{% if p.estado == "DEVUELTO" and p.dias_retraso %}<br><span class="suave">{{ p.dias_retraso }} d de retraso</span>{% endif %}</td>
+      <td>{% if p.estado != "DEVUELTO" %}
+        <a class="btn btn-sm btn-primario" href="{% url 'prestamo_devolver' p.pk %}">Registrar devolución</a>
+        {% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "_paginacion.html" %}
+  {% else %}<p class="vacio">No hay préstamos que coincidan.</p>{% endif %}
+</section>
+{% endblock %}

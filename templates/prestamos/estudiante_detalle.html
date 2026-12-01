@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}{{ estudiante.nombre }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>{{ estudiante.nombre }}</h1>
+    <p class="suave">Matrícula <strong>{{ estudiante.matricula }}</strong> · {{ estudiante.carrera }}{% if estudiante.correo %} · {{ estudiante.correo }}{% endif %}</p>
+  </div>
+  <div class="acciones">
+    <a class="btn btn-primario" href="{% url 'prestamo_nuevo' %}?matricula={{ estudiante.matricula|urlencode }}">+ Registrar préstamo</a>
+    <a class="btn btn-claro" href="{% url 'estudiante_editar' estudiante.pk %}">Editar</a>
+    <a class="btn btn-claro" href="{% url 'estudiante_lista' %}">Volver</a>
+  </div>
+</div>
+
+<section class="indicadores">
+  <div class="indicador"><span class="numero">{{ abiertos }} / {{ limite }}</span><span>Préstamos abiertos</span></div>
+  <div class="indicador {% if vencidos %}alerta-ind{% endif %}"><span class="numero">{{ vencidos }}</span><span>Vencidos</span></div>
+  <div class="indicador {% if por_vencer %}aviso-ind{% endif %}"><span class="numero">{{ por_vencer }}</span><span>Por vencer</span></div>
+</section>
+{% if vencidos %}<div class="alerta alerta-error" style="margin-bottom:18px">Este estudiante tiene préstamos vencidos y no puede solicitar otro hasta devolverlos.</div>{% endif %}
+
+<section class="tarjeta">
+  <div class="tarjeta-cab"><h2>Historial de préstamos</h2></div>
+  {% if prestamos %}
+  <table class="tabla">
+    <thead><tr><th>Libro</th><th>Préstamo</th><th>Límite</th><th>Devolución</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for p in prestamos %}
+    <tr class="{% if p.esta_vencido %}fila-vencida{% elif p.por_vencer %}fila-aviso{% endif %}">
+      <td><strong>{{ p.libro.titulo }}</strong></td>
+      <td>{{ p.fecha_prestamo|date:"d/m/Y" }}</td>
+      <td>{{ p.fecha_limite|date:"d/m/Y" }}{% if p.aviso %}<br><span class="texto-aviso">{{ p.aviso }}</span>{% endif %}</td>
+      <td>{{ p.fecha_devolucion|date:"d/m/Y"|default:"—" }}
+        {% if p.estado_devolucion %}<br><span class="badge badge-{% if p.devuelto_en_mal_estado %}danger{% else %}ok{% endif %}">{{ p.get_estado_devolucion_display }}</span>{% endif %}
+        {% if p.observaciones_devolucion %}<br><span class="suave">{{ p.observaciones_devolucion }}</span>{% endif %}</td>
+      <td><span class="badge badge-{{ p.clase_estado }}">{{ p.etiqueta_estado }}</span></td>
+      <td>{% if p.estado != "DEVUELTO" %}<a class="btn btn-sm btn-primario" href="{% url 'prestamo_devolver' p.pk %}">Registrar devolución</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="vacio">Este estudiante aún no tiene préstamos.</p>{% endif %}
+</section>
+{% endblock %}

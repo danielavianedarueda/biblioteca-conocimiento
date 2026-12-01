@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Eliminar {{ tipo }}{% endblock %}
+{% block contenido %}
+<div class="tarjeta login">
+  <h1>Eliminar {{ tipo }}</h1>
+  <p>¿Seguro que deseas eliminar <strong>{{ objeto }}</strong>? Esta acción no se puede deshacer.</p>
+  <form method="post" class="acciones">
+    {% csrf_token %}
+    <button class="btn btn-peligro" type="submit">Sí, eliminar</button>
+    <a class="btn btn-claro" href="{% url volver %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

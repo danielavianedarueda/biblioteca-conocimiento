@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar préstamo{% endblock %}
+{% block contenido %}
+<div class="tarjeta formulario">
+  <h1>Registrar préstamo</h1>
+  <p class="suave">Reglas: máximo 3 préstamos activos por estudiante, sin préstamos vencidos pendientes y sin repetir el mismo libro. El plazo lo fija el bibliotecario (máximo {{ dias_maximos }} días).</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alerta alerta-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+    <div class="campo">
+      <label for="{{ form.matricula.id_for_label }}">{{ form.matricula.label }}</label>
+      {{ form.matricula }}
+      <div id="info-alumno" class="info-alumno" hidden></div>
+      {% for e in form.matricula.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="campo">
+      <label for="{{ form.libro.id_for_label }}">{{ form.libro.label }}</label>
+      {{ form.libro }}
+      {% for e in form.libro.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="campo">
+      <label for="{{ form.fecha_limite.id_for_label }}">{{ form.fecha_limite.label }}</label>
+      {{ form.fecha_limite }}
+      <div class="plazo-rapido">
+        <span class="suave">Plazo rápido:</span>
+        <button type="button" class="btn btn-sm btn-claro" data-dias="3">3 días</button>
+        <button type="button" class="btn btn-sm btn-claro" data-dias="7">7 días</button>
+        <button type="button" class="btn btn-sm btn-claro" data-dias="15">15 días</button>
+        <button type="button" class="btn btn-sm btn-claro" data-dias="30">30 días</button>
+        <span id="resumen-plazo" class="suave"></span>
+      </div>
+      {% for e in form.fecha_limite.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="acciones">
+      <button class="btn btn-primario" type="submit">Registrar préstamo</button>
+      <a class="btn btn-claro" href="{% url 'prestamo_lista' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  var campo = document.getElementById("{{ form.matricula.id_for_label }}");
+  var info = document.getElementById("info-alumno");
+  var fecha = document.getElementById("{{ form.fecha_limite.id_for_label }}");
+  var resumen = document.getElementById("resumen-plazo");
+  var url = "{% url 'estudiante_buscar' %}";
+  var espera = null;
+
+  function pintar(datos) {
+    if (!campo.value.trim()) { info.hidden = true; return; }
+    info.hidden = false;
+    info.className = "info-alumno " + (datos.encontrado ? (datos.puede ? "ok" : "no") : "no");
+    info.textContent = "";
+    if (datos.encontrado) {
+      var b = document.createElement("strong");
+      b.textContent = datos.nombre;
+      info.appendChild(b);
+      info.appendChild(document.createTextNode(" · " + datos.carrera + " — " + datos.mensaje));
+    } else {
+      info.textContent = datos.mensaje;
+    }
+  }
+  function buscar() {
+    var m = campo.value.trim();
+    if (!m) { info.hidden = true; return; }
+    fetch(url + "?matricula=" + encodeURIComponent(m), { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(pintar)
+      .catch(function () { info.hidden = true; });
+  }
+  campo.addEventListener("input", function () { clearTimeout(espera); espera = setTimeout(buscar, 300); });
+  if (campo.value.trim()) { buscar(); }
+
+  function iso(d) {
+    var mes = String(d.getMonth() + 1).padStart(2, "0");
+    var dia = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + mes + "-" + dia;
+  }
+  function actualizarResumen() {
+    if (!fecha.value) { resumen.textContent = ""; return; }
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var partes = fecha.value.split("-");
+    var limite = new Date(+partes[0], +partes[1] - 1, +partes[2]);
+    var dias = Math.round((limite - hoy) / 86400000);
+    resumen.textContent = "(" + dias + " día" + (dias === 1 ? "" : "s") + " desde hoy)";
+  }
+  document.querySelectorAll("[data-dias]").forEach(function (boton) {
+    boton.addEventListener("click", function () {
+      var d = new Date(); d.setDate(d.getDate() + parseInt(boton.dataset.dias, 10));
+      fecha.value = iso(d); actualizarResumen();
+    });
+  });
+  fecha.addEventListener("input", actualizarResumen);
+  actualizarResumen();
+})();
+</script>
+{% endblock %}
